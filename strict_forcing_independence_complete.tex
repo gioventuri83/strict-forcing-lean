@@ -1,0 +1,1958 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[margin=30mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,booktabs,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\tikzset{
+  framepoint/.style={circle,draw=black,fill=white,minimum size=10mm,
+    inner sep=1.3pt,outer sep=1pt,font=\small},
+  frameedge/.style={-{Stealth[length=1.7mm,width=1.1mm]},line width=.4pt},
+  frameboth/.style={Stealth-Stealth,line width=.4pt},
+  framederived/.style={frameedge,dashed,draw=black},
+  frametruth/.style={font=\small,align=center},
+  frameworld/.style={font=\small,inner sep=1pt}
+}
+
+\definecolor{linkblue}{RGB}{30,65,105}
+\usepackage[colorlinks=true,allcolors=linkblue,bookmarksnumbered=true]{hyperref}
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\KD}{\mathsf{KD4.2}}
+\newcommand{\KDfour}{\mathsf{KD4}}
+\newcommand{\Sfive}{\mathsf{S5}}
+\newcommand{\Sfourtwo}{\mathsf{S4.2}}
+\newcommand{\LI}{\mathcal L_I}
+\newcommand{\ML}{\mathsf{ML}}
+\newcommand{\IL}{\mathsf{IL}}
+\newcommand{\KI}{\mathsf{K4}_I}
+\newcommand{\tr}{\tau}
+\newcommand{\Ord}{\operatorname{Ord}}
+\newcommand{\Add}{\operatorname{Add}}
+\newcommand{\Coll}{\operatorname{Coll}}
+\newcommand{\Act}{\operatorname{Act}}
+\newcommand{\Top}{\operatorname{Top}}
+\newcommand{\forces}{\Vdash}
+\setlist[enumerate]{itemsep=4pt,topsep=6pt}
+\setlength{\emergencystretch}{2em}
+\title{The Modal Logic of Strict Forcing}
+\author{Giorgio Venturi}
+\date{}
+\begin{document}
+\begin{abstract}
+We prove that strict forcing has modal logic $\mathsf{KD4.2}$ at
+constructible worlds and in the global intersection, over externally
+well-founded, set-sized models of $\mathsf{ZFC}$. Its independence logic
+is the corresponding contingency fragment.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+What changes in the modal logic of forcing if every extension must add
+new sets? We regard a set-theoretic universe as a \emph{world}, and say
+that another world is \emph{accessible} when it is an allowed forcing
+extension. Necessity, written $\Box\varphi$, means that $\varphi$ holds
+in every accessible world. Possibility, written $\Diamond\varphi$, means
+that it holds in at least one. Ordinary forcing allows the present
+universe as an extension of itself. This makes $\Box p\to p$ valid:
+what is true in every extension is true here. We instead require strict
+inclusion $M\subsetneq M[G]$, so that each extension contains a new set.
+Throughout the paper, a \emph{proper extension} means this strict
+inclusion, not the separate technical notion of proper forcing.
+
+Hamkins and L\"owe determined the ZFC-provable modal principles of
+ordinary forcing \cite{HamkinsLowe}. We show that, at G\"odel's
+constructible universe $L$, requiring proper extensions changes their
+logic in exactly one respect: the reflexivity axiom $\Box p\to p$ is
+replaced by the seriality axiom $\Box p\to\Diamond p$.
+Seriality says that a further world always exists, so truth in every
+further world entails truth in some further world. This also gives the
+logic common to all universes under consideration. To see why the proof
+requires a new construction, it helps to follow how the earlier method
+turns control over forcing into control over modal truth.
+
+The earlier method uses controls for ordinary forcing, where the
+witnessing extension is allowed to be trivial. A \emph{switch} is a
+sentence that can be made true and can be made
+false by forcing over any world under consideration. A \emph{button}
+is a sentence that can be made permanently true from every world under
+consideration: some extension satisfies it, and it remains
+true in every further extension. It is \emph{pushed} once it is necessary.
+A \emph{pure button} is already necessary whenever it is true.
+These controls must also work together. They are \emph{independent}
+when every admissible combination of settings can be reached from every
+world. Buttons already pushed must stay pushed, but any of the others
+may be pushed or left unpushed, and switch values may be chosen freely.
+This supplies both reversible choices and irreversible changes
+\cite{HamkinsLowe}.
+
+Several reversible choices can be collected into a single \emph{dial}.
+An $n$-valued dial is a list of sentences $d_0,\ldots,d_{n-1}$ such that
+exactly one is true in each world and, from every world, each value can
+be reached by forcing. Two independent switches, for instance, give the
+four dial values $00,01,10,11$. More generally, Hamkins and Linnebo show
+that arbitrarily large finite dials and arbitrarily large finite
+independent switch families are equivalent resources
+\cite[Section~2]{HamkinsLinnebo}. Independence between buttons and a
+dial means that its value can be chosen along with any admissible
+button setting.
+
+This combination has a simple geometric description as a \emph{frame}:
+a collection of points with a relation specifying which points are
+accessible from which. Take two independent,
+initially unpushed pure buttons $b_0,b_1$ and an independent two-valued dial.
+Represent their current setting by $(A,i)$, where $A$ is the set of
+buttons already pushed and $i$ is the dial value. The possible changes
+are exactly
+\[
+ (A,i)R(B,j)\quad\Longleftrightarrow\quad A\subseteq B.
+\]
+Here $R$ is the accessibility relation. More buttons may be pushed, and
+either dial value may be selected. For each fixed $A$, the two dial
+positions form a \emph{cluster}: they access one another and themselves.
+Figure~\ref{fig:classical-controls} collapses each such cluster to one
+circle. Its four circles are ordered by inclusion of the sets of pushed
+buttons. Inside each circle, the dial still chooses between two positions.
+
+% A circular-node quotient diagram, not an edge-complete picture
+% of its eight-point expansion. The caption gives the expansion exactly.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\node[framepoint] (b00) at (0,0) {$\neg b_0\wedge\neg b_1$};
+\node[framepoint] (b10) at (-2.2,1.7) {$b_0\wedge\neg b_1$};
+\node[framepoint] (b01) at (2.2,1.7) {$\neg b_0\wedge b_1$};
+\node[framepoint] (b11) at (0,3.4) {$b_0\wedge b_1$};
+\draw[frameedge] (b00) -- (b10);
+\draw[frameedge] (b00) -- (b01);
+\draw[frameedge] (b10) -- (b11);
+\draw[frameedge] (b01) -- (b11);
+\draw[framederived] (b00) -- (b11);
+\path[frameedge] (b00) edge[loop right,min distance=7mm] (b00);
+\path[frameedge] (b10) edge[loop left,min distance=7mm] (b10);
+\path[frameedge] (b01) edge[loop right,min distance=7mm] (b01);
+\path[frameedge] (b11) edge[loop right,min distance=7mm] (b11);
+\end{tikzpicture}
+\caption{The quotient frame for two independent buttons and a two-valued
+dial. Each circle represents a reflexive cluster of two points, one for each
+dial value, with all four internal arrows. An arrow between circles means
+that every point in the first cluster can reach every point in the second.
+The loops display reflexivity, and the dashed arrow is the transitive
+$00\to11$ edge. A $0$ button coordinate may become $1$ but cannot return
+to $0$. Within each cluster the dial can be reset without changing the
+button profile.}
+\label{fig:classical-controls}
+\end{figure}
+
+
+Such configurations let us turn a modal counterexample into a
+set-theoretic one. A \emph{valuation} specifies which propositional
+variables are true at each point of a frame. Together they form a
+model, and a \emph{countermodel} makes the formula being tested false
+at a designated point. To reproduce a finite countermodel by forcing,
+assign a set-theoretic sentence $\lambda_w$ to each of its points $w$.
+Exactly one label must hold in each forcing universe. The starting
+universe must carry the label of the countermodel's designated point.
+Every forcing
+extension must follow an arrow between labels, and every outgoing arrow
+must be realised by some extension. Replacing a propositional variable
+by the disjunction of the labels where it is true then preserves the
+truth of every modal formula. This is the labelling method developed by
+Hamkins, Leibman and L\"owe \cite[Section~3]{HamkinsLeibmanLowe}.
+
+Requiring proper extensions leaves that method available, but changes
+what the labels must do. A loop in the finite frame need not mean that
+a universe is its own extension. A strictly larger universe with the same
+label also realises the loop. Thus excluding the present universe does
+not remove loops from a simulation built with repeatable settings.
+To represent an \emph{irreflexive point}, meaning a point with no arrow
+to itself, its label must become false in \emph{every} proper extension
+of any world carrying it. We call such a label \emph{transient}.
+In a transitive frame, where consecutive arrows imply a direct arrow,
+there can be no later return to that point either. A return would give
+the forbidden loop.
+
+The earlier controls do not by definition guarantee this behaviour.
+An unpushed button can be pushed by some extension, but need not be
+pushed by every proper extension. The same issue arises for a
+\emph{ratchet}, an ordered sequence of buttons whose attained level
+can increase but cannot decrease \cite[Section~4]{HamkinsLeibmanLowe}.
+Its definition does not require an increase at every step.
+Some particular buttons do have the stronger property. The difficulty
+is to arrange unavoidable departure together with exact control of
+the labels that may follow. Section~\ref{sec:controls} makes one
+obstruction precise: if the complete list of control settings can
+always recur in a proper extension, no Boolean combination of those
+settings can be a nonempty transient label. Individual switchability
+alone does not imply that joint recurrence. Indeed, two switches whose
+values are correlated can already give an initial transient label.
+
+The sentence $V=L$ shows how a first transient stage can arise. It is
+true at $L$ and false in every proper forcing extension of $L$. Thus
+$p=(V\ne L)$ is false at $L$ although $\Box p$ is true there under
+strict forcing. A second transient stage asks for more. After leaving
+$L$, we need to recognise an intermediate universe whose label will
+again disappear in every proper extension. The small frames in
+Figure~\ref{fig:transient-frames} isolate this extra demand.
+They suggest looking for a construction whose earlier stages remain
+recognisable from its endpoint.
+
+We obtain this by building finite towers
+$L=M_0\subsetneq M_1\subsetneq\cdots\subsetneq M_n$ with a strong
+reconstruction property: every intermediate ZFC universe between $L$
+and $M_n$ is one of the displayed stages. The tower uses generalized
+Sacks forcing, whose conditions are binary trees with splitting
+continuations and whose generic object is a new branch
+\cite{Kanamori}. The precise tree conditions appear in
+Section~\ref{sec:increasing-sacks}. Navon's reconstruction argument
+\cite[Lemma~5.11]{Navon} shows how increasing the forcing cardinals
+can exclude unwanted intermediate universes. We give the finite
+argument needed here in full. Each step also has a recoverable
+\emph{cardinal tag}: the least ordinal that acquires a new subset at
+that step. By choosing these tags appropriately, we make the endpoint
+determine both its earlier stages and the path through the finite frame
+that those stages represent.
+
+This reconstruction answers the difficulty posed by arbitrary further
+forcing. If a proper extension is again one of our controlled towers,
+the old tower must be an initial segment of the new one. If an extension
+is not such a tower, no further extension can become one. Otherwise
+reconstruction would identify the supposedly uncontrolled universe as
+an earlier stage of that later tower. We can therefore assign all
+universes outside the construction to a \emph{terminal reflexive
+cluster}: points that access one another and themselves, with no
+arrows leaving the cluster. The finite frames needed for the proof
+have such a cluster accessible from every point. Within it, a dial
+again selects any position. Recoverable histories supply the transient
+stages, while the earlier dial method handles the choices that can recur.
+
+We can now state the result precisely. The ordinary forcing logic
+$\Sfourtwo$ is generated over the normal modal logic $\mathsf K$ by
+\[
+ \mathsf T:\Box p\to p,\qquad
+ \mathsf 4:\Box p\to\Box\Box p,\qquad
+ \mathsf{.2}:\Diamond\Box p\to\Box\Diamond p.
+\]
+Replacing $\mathsf T$ by
+$\mathsf D:\Box p\to\Diamond p$ gives $\KD$.\footnote{Here
+$\mathsf K$ contains propositional tautologies and
+$\Box(p\to q)\to(\Box p\to\Box q)$. A normal modal logic is closed
+under uniform substitution, modus ponens, and necessitation, the rule
+that passes from a theorem $\varphi$ to $\Box\varphi$.}
+For a universe $M$, let $\ML^+(M)$ be the set of modal formulas true at
+$M$ whenever each propositional variable is replaced by a set-theoretic
+sentence with no parameters. The superscript $+$ indicates that the
+modalities range over proper extensions.
+
+This account of possibility also lets us ask whether either truth value
+can still be obtained by forcing. Write $I\varphi$ when both $\varphi$
+and $\neg\varphi$ can hold in
+proper forcing extensions, so that
+\[
+ I\varphi=\Diamond^+\varphi\wedge\Diamond^+\neg\varphi.
+\]
+Let $\IL^+(M)$ be its validities under the same substitutions.
+For a modal logic $\Lambda$, its \emph{independence fragment}
+$\Lambda^I$ consists of the formulas using $I$ whose translations by
+this rule belong to $\Lambda$. The \emph{global intersection} consists
+of formulas valid at every universe under consideration. In the upper
+bound below, $\Sfive$ is the modal logic of equivalence relations.
+
+\begin{theorem}\label{thm:main}
+Under the forcing semantics specified in Section~\ref{sec:semantics},
+the following equalities and bounds hold.\footnote{Formal counterparts of
+this theorem and its supporting constructions have been checked in
+Lean~4.36.0. The sources and independent kernel-replay evidence are
+publicly available at \url{https://github.com/gioventuri83/strict-forcing-lean}.
+Section~\ref{sec:verification} explains the scope, construction and
+provenance of the formalization.}
+\[
+\ML^+(L)=\KD,\qquad \IL^+(L)=(\KD)^I.
+\]
+The corresponding global intersections are also $\KD$ and $(\KD)^I$.
+For every universe $M$,
+\[
+\KD\subseteq\ML^+(M)\subseteq\Sfive,
+\qquad (\KD)^I\subseteq\IL^+(M)\subseteq(\Sfive)^I.
+\]
+\end{theorem}
+
+Soundness proves that the axioms of $\KD$ hold under set-theoretic
+substitutions. Completeness at $L$ uses the converse route: every
+formula outside $\KD$ has a finite countermodel that the construction
+can reproduce. Its frame is serial, meaning that every point has a
+successor, transitive, and convergent. Convergence means that whenever
+$xRy$ and $xRz$, some $u$ satisfies both $yRu$ and $zRu$.
+This is the frame condition for $\mathsf{.2}$. Its validity for
+set-theoretic substitutions does not assert that any two previously
+chosen forcing extensions have a common extension. The soundness proof
+uses a fresh generic instead. For completeness, the labels must cover
+\emph{every} proper extension, including extensions by forcings
+unrelated to our construction. This is where reconstruction and the
+impossibility of returning to a controlled tower do the essential work.
+
+Sections~\ref{sec:semantics}--\ref{sec:dials} establish the semantics
+and general bounds and examine the independence fragment.
+Section~\ref{sec:controls} develops the small examples that motivate
+the construction. Section~\ref{sec:increasing-sacks} proves the
+reconstruction theorem, and Sections~\ref{sec:transfer}
+and~\ref{sec:labels} use it to construct the labels and complete the
+proof. The appendix supplies the finite-countermodel theorem. All
+forcing iterations used in the construction are finite and set-sized.
+No large-cardinal hypothesis is needed.
+
+\section{Semantics and the independence fragment}\label{sec:semantics}
+
+Our worlds are externally well-founded, set-sized models of \(\ZFC\),
+identified with their transitive collapses. We first work with externally
+countable worlds, where generic filters and their actual forcing extensions
+can be constructed in the ambient metatheory. All models compared by
+inclusion have the same ordinals. A \emph{constructible world} is the
+constructible inner model of a given world, with the same ordinal height.
+We write \(L\) for that model when the surrounding world is fixed.
+
+For an arbitrary externally well-founded set-sized model, each fixed modal
+assertion is interpreted by a uniform first-order translation using the
+forcing relation. This agrees with the actual-extension interpretation in
+the countable case. The general bounds and exactness results transfer from
+countable models as follows. Take a countable elementary submodel and then
+its transitive collapse. External well-foundedness is inherited, and the
+translated assertion is a first-order sentence, so elementarity preserves
+its truth. When the starting model satisfies \(V=L\), that sentence is
+preserved as well. Thus external countability is needed for the concrete
+generic constructions, but not for the final forcing-relation statements.
+No claim about externally ill-founded models or proper-class universes is
+needed for the results below.
+
+Global validity means validity at every world in this semantics. We assume
+that there is at least one such world. Its constructible inner model and
+set-forcing extensions supply worlds of the kinds used in the proof. This
+is a model-existence hypothesis in the metatheory, not an assertion that
+\(\ZFC\) proves its own consistency.
+
+An extension is \emph{proper} when \(M\subsetneq M[G]\). Here ``proper''
+describes strict inclusion, not the technical preservation property of proper
+forcing. Excluding only the one-element partial order would be insufficient:
+an atomic forcing can have several conditions without adding any sets.
+One may work with atomless Boolean completions below conditions forcing a new
+set. This gives exactly the proper extensions needed below.
+
+For a set-theoretic sentence \(\varphi\), write
+\[
+\begin{split}
+ M\models\Diamond^+\varphi
+ &\quad\Longleftrightarrow\quad
+ \text{some proper set-forcing extension of }M\text{ satisfies }\varphi,\\
+ M\models\Box^+\varphi
+ &\quad\Longleftrightarrow\quad
+ \text{every proper set-forcing extension of }M\text{ satisfies }\varphi.
+\end{split}
+\]
+We take $\Box$ as primitive and use $\Diamond B$ as an abbreviation for
+$\neg\Box\neg B$. A substitution assigns a parameter-free set-theoretic
+sentence to each propositional variable. Let \(\ML^+(M)\) be the ordinary modal formulas valid
+at \(M\) under all these substitutions. This notation denotes a set of local
+validities; we do not assume in advance that it is closed under necessitation.
+The restriction to set-theoretic substitutions matters. We do not assert that
+the graph of all actual forcing extensions is convergent for arbitrary
+valuations: previously chosen generic extensions can fail to amalgamate.
+The soundness argument for $\mathsf{.2}$ below instead uses the forcing
+relation and a fresh generic.
+
+The language \(\LI\) has the Boolean connectives and one primitive \(I\).
+Its forcing interpretation is
+\[
+ I\varphi\quad\Longleftrightarrow\quad
+ \Diamond^+\varphi\wedge\Diamond^+\neg\varphi.
+\]
+Thus independence here means two-sided forceability by proper extensions,
+not syntactic independence from a specified recursively axiomatized theory.
+The corresponding validities are denoted by \(\IL^+(M)\). We use the
+subscript \({\rm all}\) for the intersection over all universes under
+consideration.
+
+The translation \(\tr\) from \(\LI\) to ordinary modal language commutes
+with the Boolean connectives and satisfies
+\[
+ p^\tr=p,\qquad
+ (I\varphi)^\tr=\Diamond\varphi^\tr\wedge\Diamond\neg\varphi^\tr.
+\]
+For a normal modal logic \(\Lambda\), put
+\(\Lambda^I=\{\varphi\in\LI:\varphi^\tr\in\Lambda\}\).
+
+\begin{lemma}\label{lem:translation}
+In every Kripke model, \(\varphi\) and \(\varphi^\tr\) have the same truth
+value under the same valuation, when \(I\) is interpreted as contingency
+among successors. The analogous equivalence holds under every forcing
+substitution. Consequently,
+\[
+ \varphi\in\IL^+(M)\quad\Longleftrightarrow\quad
+ \varphi^\tr\in\ML^+(M).
+\]
+\end{lemma}
+\begin{proof}
+Induct on the formation of \(\varphi\). The atomic and Boolean clauses
+preserve truth immediately. At the modal step, the successor set contains
+both a world satisfying \(\varphi\) and one satisfying \(\neg\varphi\)
+exactly when it satisfies the two diamond clauses in the translation.
+The induction hypothesis applies at each successor. The same induction uses
+proper forcing extensions in place of Kripke successors.
+\end{proof}
+
+For clarity, a relation \(R\) is \emph{convergent} if
+\begin{equation}\label{eq:convergence}
+ xRy\ \&\ xRz\quad\Longrightarrow\quad
+ \exists u\,(yRu\ \&\ zRu).
+\end{equation}
+This is the frame condition for \(.2\), namely
+\(\Diamond\Box p\to\Box\Diamond p\). We call a frame rooted at \(w_0\)
+when every point is \(w_0\) or is accessible from it by a finite path.
+On a transitive frame a nonempty such path is a single accessibility step.
+We use \(\KD\) for the normal logic generated by
+\[
+ \mathsf K,\qquad
+ \mathsf D:\Box p\to\Diamond p,\qquad
+ \mathsf 4:\Box p\to\Box\Box p,\qquad
+ .2:\Diamond\Box p\to\Box\Diamond p.
+\]
+Its finite-frame characterisation is recalled with proof in the appendix.
+
+\section{Unconditional lower bounds}\label{sec:lower}
+
+Seriality and transitivity have their expected forcing witnesses. Convergence
+needs a little more care: two actual generic extensions of a model need not
+have a common forcing extension. The modal argument uses a fresh generic
+for one of the forcing notions.
+
+\begin{theorem}\label{thm:lower}
+For every universe \(M\) under consideration,
+\[
+ \KD\subseteq\ML^+(M),\qquad
+ (\KD)^I\subseteq\IL^+(M).
+\]
+Moreover, \(\Box p\to p\) is not in \(\ML^+(L)\).
+\end{theorem}
+\begin{proof}
+Cohen forcing supplies a proper extension of every world, proving \(D\).
+If \(M\subsetneq N\subsetneq N[H]\) are two successive set-forcing
+extensions, the iteration theorem makes \(N[H]\) a set-forcing extension of
+\(M\); it is proper because it contains \(N\). This proves \(4\).
+
+For \(.2\), suppose \(M\models\Diamond^+\Box^+\varphi\). There are
+\(\mathbb P\in M\) and a condition \(p\in\mathbb P\) such that
+\(p\forces_M\Box^+\varphi\). Restrict \(\mathbb P\) below \(p\).
+To prove the required necessity, fix an arbitrary proper extension and
+seek a further proper extension satisfying \(\varphi\). The original
+witness supplies the forcing notion and condition; its particular generic
+filter need not be reused.
+Let \(M[H]\) be any proper extension of \(M\), obtained by
+\(\mathbb Q\in M\). Over \(M[H]\), take a fresh \(\mathbb P\)-generic
+filter \(G\), and then add a Cohen real \(c\) over \(M[H][G]\).
+The product lemma says that \(G\times H\) is generic for
+\(\mathbb P\times\mathbb Q\) over \(M\); in particular, \(M[G]\)
+satisfies \(\Box^+\varphi\). The world
+\[
+ U=M[H][G][c]=M[G][H][c]
+\]
+is a set-forcing extension of \(M[G]\). It is proper over both \(M[G]\)
+and \(M[H]\), because \(c\) is new over \(M[G][H]\). Therefore
+\(U\models\varphi\), and \(M[H]\models\Diamond^+\varphi\).
+As \(M[H]\) was arbitrary, this proves \(.2\).
+
+The distribution axiom \(K\), substitution and modus ponens are sound.
+Necessitation preserves validity at all worlds, so the preceding argument
+validates every theorem of \(\KD\). Lemma~\ref{lem:translation} gives the
+independence inclusion. Finally substitute \(V\ne L\) for \(p\) at \(L\).
+Every proper extension of \(L\) satisfies this sentence, whereas \(L\)
+does not. Thus the reflexivity axiom fails there.
+\end{proof}
+
+The independence language can distinguish some frame properties even though
+it has no primitive necessity operator. Let \(\KI\) denote the formulas
+of \(\LI\) valid on all transitive frames. This is the contingency version
+of the transitive non-contingency fragment; the two languages are
+interdefinable by \(I\varphi=\neg\Delta\varphi\), where \(\Delta\) means
+non-contingency. See Kuhn~\cite{Kuhn} for the corresponding background.
+
+\begin{theorem}\label{thm:fragment}
+\[
+ (\KDfour)^I=\KI\quad\text{and}\quad
+ \KI\subsetneq(\KD)^I.
+\]
+\end{theorem}
+\begin{proof}
+Given a transitive model \((W,R,V)\), add a self-loop precisely at each
+point with no successors. The resulting relation is serial and transitive.
+An induction shows that every independence formula keeps its truth value.
+At an old nonterminal point the successor set is unchanged, and the induction
+hypothesis applies to its members. At an old terminal point, \(I\psi\)
+is false both before and after the change: neither an empty nor a singleton
+successor set can contain both truth values. Thus every transitive
+countermodel has a serial transitive counterpart. By the standard canonical
+completeness of \(\KDfour\) for serial transitive frames, this proves the
+equality. The canonical argument is the one in the appendix with the
+convergence requirement omitted.
+
+To see why independence can detect convergence, look for two accessible
+worlds with incompatible uniform futures: all successors of one satisfy
+$q$, and all successors of the other satisfy $\neg q$. Such worlds cannot
+have a common successor. Non-independence of $q$, together with a positive
+witness supplied by another independence assertion, lets us express this
+configuration using $I$ alone. For strictness define
+\[
+ \alpha=\neg Iq\wedge I(p\wedge q),\qquad
+ \beta=\neg Iq\wedge I(p\wedge\neg q),\qquad
+ \theta=\neg(I\alpha\wedge I\beta).
+\]
+The formula \(\theta\) is valid on every convergent frame. Otherwise a
+point \(x\) would have a successor \(y\) satisfying \(\alpha\) and a
+successor \(z\) satisfying \(\beta\). At \(y\), the second conjunct
+ensures a successor satisfying \(q\); the first then forces all successors
+to satisfy \(q\). At \(z\), the analogous argument forces all successors
+to satisfy \(\neg q\). A common successor of \(y,z\), required by
+\eqref{eq:convergence}, is impossible. Hence \(\theta\in(\KD)^I\).
+
+Figure~\ref{fig:convergence-countermodel} shows the obstruction to
+convergence explicitly. For a transitive countermodel, take points \(x,y,z,a,b,c,d\). Let \(y\)
+see exactly \(a,b\), let \(z\) see exactly \(c,d\), let \(x\) see all
+other points, and give the last four points no successors. Put
+\(V(q)=\{a,b\}\) and \(V(p)=\{a,c\}\). Then \(y\models\alpha\),
+\(z\models\beta\), and each terminal point satisfies neither formula.
+Consequently \(x\models I\alpha\wedge I\beta\), so
+\(\theta\notin\KI\).
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\node[framepoint] (x) at (0,0) {$\neg p\wedge\neg q$};
+\node[framepoint] (y) at (-2.15,1.6) {$\neg p\wedge\neg q$};
+\node[framepoint] (z) at (2.15,1.6) {$\neg p\wedge\neg q$};
+\node[framepoint] (a) at (-3.3,3.7) {$p\wedge q$};
+\node[framepoint] (b) at (-1.1,3.7) {$\neg p\wedge q$};
+\node[framepoint] (c) at (1.1,3.7) {$p\wedge\neg q$};
+\node[framepoint] (d) at (3.3,3.7) {$\neg p\wedge\neg q$};
+% The four transitive edges are drawn first, behind the covering edges.
+\draw[framederived] (x) to[out=180,in=225] (a);
+\draw[framederived] (x) to[out=110,in=-80] (b);
+\draw[framederived] (x) to[out=70,in=-100] (c);
+\draw[framederived] (x) to[out=0,in=-45] (d);
+\draw[frameedge] (x) -- (y);
+\draw[frameedge] (x) -- (z);
+\draw[frameedge] (y) -- (a);
+\draw[frameedge] (y) -- (b);
+\draw[frameedge] (z) -- (c);
+\draw[frameedge] (z) -- (d);
+\node[frameworld,below=2mm of x] {$x$};
+\node[frameworld,above=2mm of y] {$y$};
+\node[frameworld,above=2mm of z] {$z$};
+\node[frameworld,above=2mm of a] {$a$};
+\node[frameworld,above=2mm of b] {$b$};
+\node[frameworld,above=2mm of c] {$c$};
+\node[frameworld,above=2mm of d] {$d$};
+\node[frametruth,right=3mm of y] {$\alpha$};
+\node[frametruth,left=3mm of z] {$\beta$};
+\node[frametruth,below=8mm of x] {$I\alpha\wedge I\beta$};
+\end{tikzpicture}
+\caption{The transitive countermodel to the convergence witness
+$\theta=\neg(I\alpha\wedge I\beta)$. All ten edges are displayed:
+the dashed arrows $x\to a,b,c,d$ are genuine accessibility edges,
+implied by the solid arrows and transitivity. There are no loops, and
+$a,b,c,d$ have no successors. Both $p$ and $q$ are false at $x,y,z$.
+Every successor of $y$ satisfies $q$, whereas every successor of $z$
+satisfies $\neg q$; there is no common successor of $y$ and $z$.}
+\label{fig:convergence-countermodel}
+\end{figure}
+
+\section{Finite dials and an upper bound}\label{sec:dials}
+
+A dial is a finite partition of the worlds by sentences whose values can
+always be reset by forcing. In the strict interpretation a reset must be
+possible by a proper extension even when the requested value already holds.
+The following construction gives this stronger property without assumptions
+on the continuum function of the starting universe.
+
+\begin{definition}
+A \emph{strict \(n\)-dial} is a family of parameter-free sentences
+\(\chi_0,\ldots,\chi_{n-1}\) such that exactly one holds in every relevant
+world, and from every such world each \(\chi_i\) is properly forceable.
+\end{definition}
+
+\begin{lemma}\label{lem:dial}
+For every integer \(n\geq1\) there is a strict \(n\)-dial over all worlds
+in the forcing semantics specified above.
+\end{lemma}
+\begin{proof}
+Write \(2^{\aleph_0}=\aleph_\alpha\). Every ordinal \(\alpha\) has a
+unique expression \(\alpha=\delta+k\), where \(\delta=0\) or
+\(\delta\) is a limit ordinal, and \(k<\omega\). Define \(\chi_i\) to
+say that \(k\) has remainder \(i\) on division by \(n\). This is a
+parameter-free partition.
+
+Fix a world \(M\) and a target \(i<n\). Choose a successor ordinal
+\(\beta\), above the current continuum index, whose finite tail has
+remainder \(i\). Put \(\lambda=\aleph_\beta^M\). Since \(\lambda\)
+is a successor cardinal, it is uncountable regular. First force with
+\(\Add(\omega,\lambda)\), the finite partial functions from
+\(\lambda\times\omega\) to \(2\). Its ccc preserves cardinals and
+regularity of \(\lambda\). In the intermediate extension let
+\(\kappa=2^{\aleph_0}\); then \(\kappa\geq\lambda\).
+
+If \(\kappa>\lambda\), force there with the collapse consisting of
+partial functions \(\lambda\to\kappa\) of size less than \(\lambda\),
+ordered by reverse inclusion. Its generic union is a surjection onto
+\(\kappa\). The forcing is \({<}\lambda\)-closed, so it adds no reals
+and preserves all cardinals at or below \(\lambda\). If
+\(\kappa=\lambda\), omit this second stage. In either case the final
+continuum is \(\lambda\), whose index remains \(\beta\), since all
+cardinals at or below it have been preserved. Thus \(\chi_i\) holds.
+The first stage added reals, so the entire extension is proper.
+
+The dial therefore reads a remainder in the index of the continuum.
+Adding reals first makes the extension strict and raises the continuum
+far enough; the closed collapse then adjusts its size to the chosen
+cardinal without adding further reals. Repeating a dial value still
+produces new sets. This is what will represent a finite-frame loop.
+\end{proof}
+
+\begin{theorem}\label{thm:bounds}
+For every \(M\),
+\[
+ \KD\subseteq\ML^+(M)\subseteq\Sfive,
+ \qquad
+ (\KD)^I\subseteq\IL^+(M)\subseteq(\Sfive)^I.
+\]
+The same bounds hold for the global intersections.
+\end{theorem}
+\begin{proof}
+Only the upper bounds remain. If \(A\notin\Sfive\), take a finite
+\(\Sfive\)-countermodel and restrict it to the equivalence class of a
+point falsifying \(A\). Its accessibility relation is total and reflexive.
+Finite countermodels can be obtained by identifying points that agree on
+the finitely many subformulas of \(A\); the usual induction preserves
+truth. Let the resulting class have \(n\) points.
+
+Use a strict \(n\)-dial, relabelled so that the value at \(M\) corresponds
+to the distinguished point. Substitute for each propositional variable the
+disjunction of the dial sentences corresponding to points where it is true.
+In every forcing extension exactly one point is represented. Every further
+proper extension represents an accessible point because accessibility is
+total; conversely, each point is reachable by Lemma~\ref{lem:dial}.
+Induction on modal formulas therefore transfers the finite countermodel to
+\(M\). In particular, \(A\notin\ML^+(M)\).
+The independence bound follows by translation, and intersection preserves
+both inclusions.
+\end{proof}
+
+The loss of reflexivity can also be detected without a primitive box.
+This gives a direct difference between strict independence and the
+independence fragment of ordinary forcing logic.
+
+\begin{proposition}\label{prop:reflexivity}
+The formula
+\[
+ \rho=(p\wedge\neg Ip\wedge Iq)\longrightarrow I(p\to q)
+\]
+is valid on every reflexive frame but is not in \(\IL^+(L)\).
+Consequently,
+\[
+ (\Sfourtwo)^I\nsubseteq\IL^+(L),\qquad
+ \IL^+(L)\subsetneq(\Sfive)^I.
+\]
+\end{proposition}
+\begin{proof}
+At a reflexive point satisfying \(p\wedge\neg Ip\), every successor
+satisfies \(p\): the point itself supplies a successor with \(p\), and
+\(\neg Ip\) excludes a successor with \(\neg p\). On this successor
+set, \(p\to q\) therefore agrees with \(q\). If \(Iq\) holds,
+so does \(I(p\to q)\).
+
+At \(L\), substitute \(V=L\) for \(p\), and one value of a strict
+two-dial for \(q\). Then \(p\) is true, while every proper extension
+satisfies \(\neg p\); hence \(\neg Ip\) holds. Both dial values are
+properly forceable, so \(Iq\) holds as well. But \(p\to q\) is true
+in every proper extension, making \(I(p\to q)\) false. This falsifies
+\(\rho\). Its validity on reflexive frames gives the first conclusion;
+Theorem~\ref{thm:bounds} and \(\rho\in(\Sfive)^I\) give the second.
+\end{proof}
+
+\section{Repeatable controls and transient labels}
+\label{sec:controls}
+
+A dial provides freedom to choose a truth value in a further extension.
+For a transient point, however, the label must have a different property:
+once it holds, every proper extension must destroy it. These requirements
+come apart even in the smallest frame relevant to our completeness proof.
+The obstruction is repeatability: a dial can return to its present value.
+Figure~\ref{fig:transient-frames} displays the two examples below.
+
+\begin{figure}[tbp]
+\centering
+\begin{minipage}[t]{.45\textwidth}
+\centering
+\textup{(a)} One transient point\par\medskip
+\begin{tikzpicture}
+\node[framepoint] (r) at (0,0) {$\neg p$};
+\node[framepoint] (t) at (0,3) {$p$};
+\draw[frameedge] (r) -- (t);
+\path[frameedge] (t) edge[loop above,min distance=8mm] (t);
+\node[frameworld,left=2mm of r] {$r$};
+\node[frameworld,left=2mm of t] {$t$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{.50\textwidth}
+\centering
+\textup{(b)} Two successive transient points\par\medskip
+\begin{tikzpicture}
+\node[framepoint] (r) at (0,0) {$\neg p$};
+\node[framepoint] (u) at (0,1.5) {$\neg p$};
+\node[framepoint] (t) at (0,3) {$p$};
+\draw[frameedge] (r) -- (u);
+\draw[frameedge] (u) -- (t);
+\path[frameedge] (r) edge[out=0,in=0,looseness=1.35] (t);
+\path[frameedge] (t) edge[loop above,min distance=8mm] (t);
+\node[frameworld,left=2mm of r] {$r$};
+\node[frameworld,left=2mm of u] {$u$};
+\node[frameworld,left=2mm of t] {$t$};
+\end{tikzpicture}
+\end{minipage}
+\caption{Every accessibility arrow is shown, including the loop at $t$.
+In \textup{(a)}, $r$ satisfies $\Box p$ but not $p$.
+In \textup{(b)}, this failure occurs at $u$, so $r$ fails
+$\Box(\Box p\to p)$. The curved arrow $r\to t$ in \textup{(b)} is an
+actual edge, required by transitivity. Neither $r$ nor $u$ has a loop.
+A loop represents repetition of a label in a further universe, not a
+universe being its own proper forcing extension.}
+\label{fig:transient-frames}
+\end{figure}
+
+
+A strict switch is a sentence $s$ such that both $s$ and $\neg s$ are
+properly forceable from every world; it is a two-valued dial. Finitely many
+controls are jointly resettable when every prescribed combination of their
+allowed values can be realised by a proper extension from any world. This is the independence
+condition normally used when combining switches.
+
+To state the obstruction precisely, let
+$\vec c=(c_0,\ldots,c_{k-1})$ be finitely many set-theoretic sentences.
+Their \emph{profile} at a world $N$ is the vector of their truth values
+there. Suppose that every relevant world $N$ has a proper forcing extension
+with exactly the same profile. A finite family of jointly resettable
+switches and dials has this property: ask for the joint setting that already
+holds. The assumption concerns the whole profile. Separate resettability
+of individual controls, without preservation of the other coordinates,
+would not by itself establish it.
+
+\begin{proposition}\label{prop:repeatable-controls}
+Under the profile-repeatability assumption, every Boolean combination
+$B(\vec c)$ satisfies
+\[
+ N\models\Box^+B(\vec c)\longrightarrow B(\vec c)
+\]
+at every relevant world $N$. Consequently, Boolean combinations of these
+controls cannot supply a nonempty label for an irreflexive point in a
+labelling satisfying \textup{(L1)} and \textup{(L3)} of
+Theorem~\ref{thm:transfer}: uniqueness of labels and preservation of forward
+transitions.
+\end{proposition}
+
+\begin{proof}
+If $B(\vec c)$ is false at $N$, repeat the profile in a proper extension
+$N'$. Boolean combinations depend only on the profile, so $B(\vec c)$
+is false at $N'$ as well. Thus $\Box^+B(\vec c)$ is false at $N$.
+This proves the displayed implication.
+
+For the label assertion, suppose $N\models\lambda_w$, where
+$\lambda_w$ is a Boolean combination of the controls and $wRw$ fails.
+Repeat the profile in a proper extension $N'$. Then
+$N'\models\lambda_w$. By \textup{(L3)}, $N'$ must also carry the label
+of some $R$-successor of $w$. The uniqueness required by \textup{(L1)}
+identifies that successor with $w$, contradicting irreflexivity.
+\end{proof}
+
+\begin{example}\label{ex:two-point}
+Take two points $r,t$ with
+\[
+ R=\{(r,t),(t,t)\},\qquad V(p)=\{t\}.
+\]
+This frame is serial, transitive and convergent. At $r$, the only
+successor satisfies $p$, so $\Box p$ is true; $p$ itself is false.
+Hence $\Box p\to p$ fails at $r$. The proposition shows why a Boolean
+combination of repeatable controls cannot represent this valuation:
+whenever its value at the starting world is false, it can be made false
+again in a proper extension.
+
+Strict forcing over $L$ does realise this two-point counterexample.
+Substitute $V\ne L$ for $p$, or use the labels
+\[
+ \lambda_r=(V=L),\qquad \lambda_t=(V\ne L).
+\]
+The first label holds at $L$ and disappears in every proper extension.
+The second then remains true. A further proper extension always exists,
+which represents the loop at $t$. Such a loop means that the label can
+repeat in a larger universe, even though no universe is its own proper
+forcing extension. The label of $r$
+has the opposite behaviour: it is destroyed by every proper extension.
+\end{example}
+
+Distinguishing $L$ solves the preceding example. The next example shows why
+it does not yet supply a completeness proof.
+
+\begin{example}\label{ex:three-point}
+Consider the three-point frame
+\[
+ R=\{(r,u),(r,t),(u,t),(t,t)\},\qquad V(p)=\{t\}.
+\]
+At $u$, $\Box p\to p$ is false, so at $r$ the formula
+\[
+ \Box(\Box p\to p)
+\]
+is false. The truth values are as follows, with $\mathsf T(p)$ abbreviating
+$\Box p\to p$:
+\[
+\begin{array}{c|c|c|c|c}
+\text{point}&\text{successors}&p&\mathsf T(p)&\Box\mathsf T(p)\\
+\hline
+r&\{u,t\}&0&1&0\\
+u&\{t\}&0&0&1\\
+t&\{t\}&1&1&1
+\end{array}
+\]
+The failure at $r$ requires a transient stage \emph{after} leaving the root.
+If all substitutions were Boolean combinations of the root flag $V=L$
+and jointly repeatable controls, the formula would instead hold at $L$.
+Indeed, at any proper extension the root flag is permanently false,
+and repeating the remaining profile again makes
+$\Box^+B\to B$ true there. A root flag and resettable controls therefore
+do not yet simulate the finite frames needed for the full theorem.
+\end{example}
+
+\begin{remark}\label{rem:correlated-switches}
+The qualification about joint repeatability is necessary. In the forcing
+extensions of $L$, including $L$ itself, let $\chi$ be one value of a strict
+two-dial and define
+\[
+ s=(V\ne L)\wedge\chi,\qquad
+ t=(V\ne L)\wedge\neg\chi.
+\]
+Both $s$ and $t$ are individually strict switches: from every world one can
+properly force either dial value, and the resulting universe satisfies
+$V\ne L$. Yet $s$ and $t$ are both false at $L$, while exactly one is true
+in every proper extension. Consequently
+\[
+ \neg s\wedge\neg t\quad\longleftrightarrow\quad V=L
+\]
+throughout this collection of worlds. These two correlated switches already
+encode a transient label; Figure~\ref{fig:correlated-switches} displays
+its three possible joint settings. Thus an unrestricted assertion that switches can
+never represent transient points would be false. Proposition~\ref{prop:repeatable-controls}
+applies to the standard construction from jointly repeatable control
+profiles. Our complete construction uses additional information about the
+universe's history, and uses the dial where repeatability is appropriate.
+\end{remark}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\node[framepoint] (r) at (0,0) {$\neg s\wedge\neg t$};
+\node[framepoint] (a) at (-1.8,2) {$s\wedge\neg t$};
+\node[framepoint] (b) at (1.8,2) {$\neg s\wedge t$};
+\draw[frameedge] (r) -- (a);
+\draw[frameedge] (r) -- (b);
+\draw[frameboth] (a) -- (b);
+\path[frameedge] (a) edge[loop left,min distance=8mm] (a);
+\path[frameedge] (b) edge[loop right,min distance=8mm] (b);
+\node[frameworld,below=2mm of r] {$r$};
+\node[frameworld,below=2mm of a] {$a$};
+\node[frameworld,below=2mm of b] {$b$};
+\end{tikzpicture}
+\caption{Two correlated switches. Every point can reach both $a$ and $b$,
+so each coordinate can separately be made true or false. The joint setting
+$(0,0)$ occurs only at $r$ and cannot recur after any move. Thus individual
+switchability does not imply repeatability of the whole profile. The
+bidirectional arrow stands for the two edges $a\to b$ and $b\to a$;
+the displayed arrows and loops are the entire relation.}
+\label{fig:correlated-switches}
+\end{figure}
+
+\subsection{What the construction must achieve}
+
+The completeness proof must provide transient stages at arbitrary finite
+positions, while still allowing repeatable labels at reflexive points. Its
+four tasks explain the order of the next sections.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Construct finite towers
+$L=M_0\subsetneq\cdots\subsetneq M_n$ whose intermediate ZFC universes
+are exactly their stages. This controls every possible predecessor of the
+endpoint, including ones not mentioned in its chosen generic presentation.
+\item Recover a modal history from the tower. The ordered stages determine
+the number of steps; the least ordinal acquiring a new subset at each step
+identifies a cardinal chosen to encode the target point.
+\item Prove that a forcing extension of an active universe either extends
+its history or leaves the active region permanently. Assign the latter
+universes to the top reflexive cluster, where dials provide all required
+choices. This handles arbitrary forcing extensions, not only the ones used
+to construct the towers.
+\item Show that every allowed modal transition is attainable by a proper
+forcing extension. Appending a tower step gives the active transitions;
+resetting the dial gives the transitions within the inactive region.
+\end{enumerate}
+The transfer theorem then proves, by induction, that these labels preserve
+the truth of every modal formula. In particular, a finite countermodel can
+be turned into a set-theoretic counterexample at $L$.
+
+
+
+\section{Finite towers at increasing cardinals}
+\label{sec:increasing-sacks}
+
+A transient label has to record something that every proper extension
+leaves behind. The two-point example used the property of being $L$.
+For longer frames we need recognisable intermediate stages as well.
+We shall construct finite towers
+\[
+ L=M_0\subsetneq M_1\subsetneq\cdots\subsetneq M_n
+\]
+in which these are \emph{all} the intermediate ZFC universes between
+$L$ and $M_n$. This is stronger than minimality at each adjacent step.
+Minimality excludes a universe strictly between $M_i$ and $M_{i+1}$;
+it does not, by itself, exclude an intermediate universe incomparable
+with some of the displayed stages. The stronger conclusion lets us
+recover the entire ordered list from the endpoint.
+
+At stage $i$ we add a perfect-tree generic branch of height $\kappa_i$.
+The cardinals increase for two connected reasons. First, the later
+forcing is closed enough to support reconstruction of each earlier
+branch. Second, stage $i$ changes the power set of $\kappa_i$ but no
+smaller ordinal, so $\kappa_i$ leaves an identifiable record. The key
+reconstruction lemma says that a new set of ordinals in a suitable
+two-step extension allows any intermediate ZFC model containing it to
+recover the first branch. Every proper intermediate model contains such
+a new set. It must therefore contain the next displayed stage. Repeating
+this argument leaves no room for a model outside the finite chain.
+
+The proofs proceed in that order. We first establish the tree operations
+used for fusion and the preservation of cardinals. We then prove
+reconstruction through a closed tail, derive the finite chain theorem,
+and identify the cardinal sequence from the resulting universes. The
+reconstruction follows the mechanism of Navon's
+Lemma~5.11~\cite{Navon}; only its finite-iteration application is needed
+here. We include the details of the front amalgamations and the tail
+lower bounds, so that no theorem about limit-length or class iterations
+is required.
+
+We use the forcing theorem, the mixing lemma for names, finite iteration,
+and well-founded relation coding as standard background \cite{Jech}.
+The specific closure, fusion, preservation and reconstruction properties
+needed here are proved below. The concrete constructions are carried out
+over externally countable transitive models. All tree, ordinal and
+cardinal calculations are internal to the model at the relevant stage.
+The final modal results extend to arbitrary externally well-founded
+set-sized models by the translation described in
+Section~\ref{sec:semantics}.
+
+\subsection{Tree operations and preservation}
+
+A condition describes the binary branches still possible for the new
+set. Strengthening the condition removes possibilities. The requirements
+below ensure that choices remain available arbitrarily far up the tree
+and survive the limit operations used in the proof. We will make many
+decisions about names while preserving specified early splits; their
+intersection will still leave a generic branch to be chosen.
+
+\begin{definition}
+Let $\kappa$ be an uncountable regular cardinal. A \emph{perfect
+$\kappa$-tree} is a nonempty downward-closed $T\subseteq 2^{<\kappa}$ such
+that:
+\begin{enumerate}[label=(\roman*)]
+\item every node has a splitting extension;
+\item if $\delta<\kappa$ is a nonzero limit ordinal and $s\in2^\delta$ has all its proper
+initial segments in $T$, then $s\in T$;
+\item if $s\in2^\delta$, where $\delta<\kappa$ is a nonzero limit ordinal, is the union of
+a cofinal increasing sequence of splitting nodes of $T$, then $s$ splits
+in $T$.
+\end{enumerate}
+Here $s$ splits if both $s^\frown0$ and $s^\frown1$ belong to the tree.
+Let $\mathbb S_\kappa$ be the set of these trees, ordered by inclusion,
+with smaller trees stronger. Write $T\restriction s$ for the subtree of
+nodes comparable with $s$. Write $\operatorname{Split}_\alpha(T)$ for
+the splitting nodes whose splitting predecessors have order type $\alpha$.
+The \emph{stem} is the least splitting node, and $[T]$ is the set of
+functions $b\in2^\kappa$ with $b\restriction\eta\in T$ for every
+$\eta<\kappa$. All intersections of trees are taken inside $2^{<\kappa}$,
+so the empty intersection is the full tree.
+\end{definition}
+
+A \emph{front} of a tree is an antichain of nodes that meets every
+cofinal branch. Splitting rank counts the previous binary choices along
+a branch; it need not equal the ordinal length of the node. Thus the
+immediate successors of the rank-$\alpha$ splitting nodes form a front
+at which every branch has made its $(\alpha+1)$st choice. We shall
+strengthen a tree separately below each node of this front and then
+reassemble all the pieces. Retaining every piece preserves the earlier
+choices.
+
+We use the convention that a forcing is $<\lambda$-closed if every
+decreasing sequence of conditions of length less than $\lambda$ has a
+lower bound. Closure below $\kappa$ does not by itself give a lower bound
+for a sequence of length $\kappa$. A \emph{fusion sequence} supplies
+such a lower bound by protecting successively more splitting ranks.
+Once a rank has been protected, later refinements retain its splitting
+nodes and both immediate successors.
+
+On every cofinal branch through $T$, the splitting heights form a club
+in $\kappa$. Closedness follows from (iii). For unboundedness, given a
+node on the branch, take its least splitting extension. Every branch
+through that node must pass through this extension: before the first
+split there is only one continuation. Regularity and (ii) also show
+that every node extends to a cofinal branch. In particular each branch
+meets every splitting rank $\alpha<\kappa$.
+
+The next lemma supplies three operations with different roles. Short
+intersections provide closure; front amalgamation allows simultaneous
+decisions on all the branches; fusion combines $\kappa$ many such rounds
+into one condition. The amalgamation statement concerns the complete
+successor front displayed in the lemma. Arbitrary unions of perfect
+uncountable trees can fail to be perfect
+\cite[Proposition~2.6]{FriedmanGitman}.
+
+\begin{lemma}
+\label{lem:sacks-fronts}
+The following hold for every uncountable regular $\kappa$.
+\begin{enumerate}[label=(\roman*)]
+\item The intersection of a decreasing sequence of conditions of length
+less than $\kappa$ is a condition.
+\item Fix $T\in\mathbb S_\kappa$ and $\alpha<\kappa$, and put
+\[
+ F=\{s^\frown i:s\in\operatorname{Split}_\alpha(T),\ i<2\}.
+\]
+For each $u\in F$ choose $U_u\leq T\restriction u$. Then
+$U=\bigcup_{u\in F}U_u$ is a condition. It retains every splitting node
+of $T$ of rank at most $\alpha$, with its rank unchanged. The conditions
+$U_u$ form a maximal antichain below $U$.
+\item Suppose $\langle T_\alpha:\alpha<\kappa\rangle$ is decreasing,
+intersections are taken at limit stages below $\kappa$, and
+$T_{\alpha+1}$ retains all the splitting nodes of $T_\alpha$ of ranks
+at most $\alpha$. Then $\bigcap_{\alpha<\kappa}T_\alpha$ is a condition.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), put $T=\bigcap_{\xi<\delta}T_\xi$, where $\delta<\kappa$.
+Downward closure, closure at limit levels, and closure of splitting
+nodes are inherited by intersection. Every $s\in T$ has an immediate
+successor in $T$. Otherwise the decreasing family would eventually
+exclude each of its two possible successors, and one member of the
+family would exclude both. This is impossible for a perfect tree.
+Recursion using this observation and closure at limit levels gives a
+cofinal branch $b$ of $T$ through $s$. For each $\xi<\delta$, the heights
+where $b$ splits in $T_\xi$ form a club. Their intersection is club,
+so $s$ has a splitting extension common to all $T_\xi$.
+
+For (ii), $F$ is an antichain meeting every cofinal branch of $T$.
+Every node of $T$ is comparable with some member of $F$, by extending
+that node to a cofinal branch. A node belonging to $U$ has a splitting
+extension inside one of the component trees. Consider a limit node $t$
+all of whose proper initial segments lie in $U$. It belongs to $T$.
+If some $u\in F$ lies below $t$, then all sufficiently long initial
+segments of $t$ belong to the same component $U_u$, by the antichain
+property; hence $t\in U_u$. If $t$ lies below some $u\in F$, then
+$t\in U_u$ by downward closure. These alternatives are exhaustive, so
+$U$ is closed.
+
+Suppose next that splitting nodes of $U$ are cofinal below a limit node
+$t$. If $t$ properly extends a member of $F$, their final segment lies
+in one component, and that component's splitting closure applies. In
+the other case $t$ is strictly below the front: it cannot equal a front
+node, whose length is a successor ordinal. Splitting closure in $T$
+makes $t$ a splitting node of rank at most $\alpha$. Both its successors
+extend to members of $F$, so both survive in $U$. This also proves the
+claimed preservation of earlier splitting nodes. No new splitting
+nodes are introduced because $U\subseteq T$.
+
+The component trees are pairwise incompatible. To see maximality, take
+any $R\leq U$, choose a cofinal branch through $R$, and let $u\in F$
+be its front node. Then $u\in R$, and
+$R\restriction u\leq U_u$. This proves (ii), without requiring
+$|F|<\kappa$.
+
+For (iii), the final intersection inherits both closure properties.
+Given a node $t$ in it, choose $\alpha<\kappa$ larger than the length
+of $t$. The first splitting extension of $t$ in $T_\alpha$ has at most
+$\operatorname{lh}(t)$ splitting predecessors, and is therefore
+retained at every later stage. It is the required splitting extension
+in the intersection.
+\end{proof}
+
+\begin{lemma}
+\label{lem:sacks-branch}
+If $G\subseteq\mathbb S_\kappa$ is generic over $M$, its stems determine
+a new branch $b\in2^\kappa$. The branch determines $G$, and hence the
+entire forcing extension, by
+\[
+G=\{T\in\mathbb S_\kappa^M:b\in[T]\}.
+\]
+\end{lemma}
+
+\begin{proof}
+The conditions with stem length at least any fixed $\eta<\kappa$ are
+dense. Compatible conditions have compatible stems, yielding $b$.
+Fix $T\in\mathbb S_\kappa^M$. The following set is dense:
+\[
+D_T=\{R:R\leq T\text{ or the stem of }R\text{ does not belong to }T\}.
+\]
+Indeed, if $R\nsubseteq T$, restrict $R$ to any node in $R\setminus T$.
+If $b\in[T]$, genericity rules out the second alternative, so some
+$R\in G$ lies below $T$ and therefore $T\in G$. The converse is
+immediate. Finally, for each ground-model branch one can restrict any
+condition to exclude that branch; thus $b\notin M$.
+\end{proof}
+
+We consequently write $M[b]$ for this actual forcing extension. Its sets
+are the values of names in $M$ under the filter recovered from $b$ by
+the displayed formula. This notation does not introduce a separate
+relativized constructibility hierarchy.
+
+\begin{lemma}
+\label{lem:sacks-preservation}
+If $M\models\mathsf{GCH}$ and $\kappa$ is uncountable regular in $M$,
+forcing with $\mathbb S_\kappa^M$ preserves all cardinals and GCH.
+It adds a subset of $\kappa$ and no subsets of any ordinal below
+$\kappa$.
+\end{lemma}
+
+\begin{proof}
+There are two preservation issues. Closure handles all ordinals below
+$\kappa$, and the size of the forcing handles cardinals above
+$\kappa^+$. Fusion is needed at the remaining cardinal $\kappa^+$ and
+to count the subsets of $\kappa$ in the extension.
+
+Closure gives the last assertion below $\kappa$ and preserves cardinals
+at and below $\kappa$. Since $|2^{<\kappa}|=\kappa$ and
+$2^\kappa=\kappa^+$, the forcing has size at most $\kappa^+$ and hence
+preserves cardinals at and above $\kappa^{++}$.
+
+For a name $\dot f:\kappa\to\mathrm{Ord}$, at fusion stage $\alpha$
+decide $\dot f(\alpha)$ separately below each member of the successor
+splitting front of rank $\alpha$. Lemma~\ref{lem:sacks-fronts}(ii)
+amalgamates these refinements. That front has size
+$2\cdot2^{|\alpha|}\leq\kappa$. The fusion condition therefore forces
+the range of $\dot f$ into a ground-model set of size at most $\kappa$,
+obtained by collecting the possible values at all stages. This prevents
+a collapse of $\kappa^+$.
+
+The same fusion reads a name for a subset of $\kappa$ continuously from
+the branch: at stage $\alpha$ label each of the indicated front
+components with its decided value at $\alpha$. There are at most
+$\kappa$ nodes and labels in this code, and hence at most $2^\kappa$
+possible reading codes in the ground model. In any fixed generic
+extension each code evaluates to at most one subset of $\kappa$.
+Thus $2^\kappa$ remains $\kappa^+$. For an infinite cardinal
+$\lambda\geq\kappa^+$, names for subsets of $\lambda$ may be taken
+to be subsets of $\lambda\times\mathbb S_\kappa$. There are at most
+$2^\lambda=\lambda^+$ such names in $M$. Cardinal preservation now
+gives GCH at $\lambda$. Below $\kappa$ it follows from closure.
+The new branch supplied by Lemma~\ref{lem:sacks-branch} is a new subset
+of $\kappa$.
+\end{proof}
+
+\subsection{Recovering the first branch through a closed tail}
+
+Suppose $M\subseteq M[b]\subseteq M[b][H]$, with the first step adding
+a perfect-tree branch and the second step sufficiently closed in $M[b]$.
+Why should a new set of ordinals $A\in M[b][H]\setminus M$ tell us
+anything about $b$?
+In general it need not: if $c,d$ are mutually Cohen-generic over $M$,
+then $d$ is new over $M$ but $c\notin M[d]$, by the product lemma.
+Our forcing must rule out this independence of information. The lemma
+does so even when $A$ first appears in the tail extension and was not
+present in $M[b]$.
+
+The proof builds a decoding procedure. At each binary split $t$, choose
+a membership question $\gamma_t\in A$ whose answer is still undecided.
+Refine the two sides so that they force opposite answers. Knowing $A$ now determines which side the generic branch took. Carry
+out this separation at every splitting rank while preserving earlier
+splits. The final tree and the list of questions belong to $M$; $A$
+supplies the answers. Together they recover the whole branch.
+
+The two forcing coordinates play different roles. In the first,
+front amalgamation retains both alternatives while combining the
+refinements made at one rank, and fusion preserves a perfect tree
+through all $\kappa$ ranks. In the second, $<\kappa^+$-closure in
+$M[b]$ supplies lower bounds for the tail conditions, including a
+bound for the final sequence of length $\kappa$. Mere
+$<\kappa$-closure would not justify this last bound.
+The conclusion we need is about actual intermediate models. If a
+transitive ZFC model contains the new set and the ground model, then it
+can perform the decoding and must contain the branch.
+
+\begin{lemma}
+\label{lem:closed-tail-capture}
+Let $M\models\mathsf{ZFC}$, let $\kappa$ be uncountable regular in $M$,
+and suppose $\mathbb S_\kappa$ forces that $\dot{\mathbb Q}$ is
+$<\kappa^+$-closed. Let $b*H$ be
+$\mathbb S_\kappa*\dot{\mathbb Q}$-generic over $M$.
+Every transitive ZFC model $W$ with
+\[
+ M\subsetneq W\subseteq M[b][H]
+\]
+contains $b$ and therefore contains $M[b]$. The same conclusion holds
+for a pure Sacks extension, with no tail forcing.
+\end{lemma}
+
+\begin{proof}
+First choose a set of ordinals $A\in W\setminus M$. Such a set exists
+because $W$ is a proper extension of $M$ with the same ordinals.
+Indeed, choose $x\in W\setminus M$ and, in $W$, code the membership
+relation on the transitive closure of $\{x\}$ by a relation on an
+ordinal, together with the ordinal marking $x$. A fixed pairing in $M$
+codes this relation by a bounded set of ordinals. If the code belonged
+to $M$, the well-founded extensional collapse, which is absolute between
+these transitive models, would reconstruct $x$ in $M$. This contradicts
+the choice of $x$.
+
+Choose a name $\dot A\subseteq\theta$ and a condition
+$p=(T,\dot q)$ in the generic filter forcing
+$\dot A\notin\check{\mathcal P(\theta)^M}$.
+We write $A(\gamma)$ for its characteristic function and use the same
+notation for names. All the following choices are made in $M$.
+Our aim is to strengthen $p$ to a condition carrying instructions for
+recovering the first generic branch from $A$.
+
+\emph{Separating the two choices at a split.}
+Set $p_0=p$. Suppose
+$p_\alpha=(T_\alpha,\dot q_\alpha)$ has been constructed, where
+$\alpha<\kappa$. For each
+$t\in\operatorname{Split}_\alpha(T_\alpha)$ consider
+\[
+ p_t=(T_\alpha\restriction t,\dot q_\alpha).
+\]
+Some $\gamma_t<\theta$ is undecided by $p_t$. Otherwise the forcing
+relation would define in $M$ the complete set of membership values
+decided by $p_t$, contradicting the assertion that $\dot A$ is new.
+The two sibling restrictions at $t^\frown0$ and $t^\frown1$ are
+predense below $p_t$: every stronger condition is compatible with at
+least one of them. Consequently they cannot both force the same value
+at $\gamma_t$, since then $p_t$ would decide that value. If one sibling
+already decides a value, strengthen the other to decide its opposite;
+if neither decides, strengthen them to decide opposite values. This
+gives conditions
+\[
+ p_{t,i}=(U_{t,i},\dot r_{t,i})
+ \leq (T_\alpha\restriction(t^\frown i),\dot q_\alpha)
+ \quad(i<2)
+\]
+and distinct bits $\varepsilon_{t,0},\varepsilon_{t,1}$ such that
+$p_{t,i}\forces\dot A(\gamma_t)=\varepsilon_{t,i}$.
+Figure~\ref{fig:capture-decoding} shows how the two forced answers
+distinguish the continuations at a protected split.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  proofpoint/.style={circle,draw=black,fill=white,minimum size=10mm,
+    inner sep=2pt,outer sep=1pt,font=\small,align=center},
+  proofedge/.style={-{Stealth[length=1.7mm,width=1.1mm]},line width=.4pt}]
+\node[proofpoint,minimum size=8mm] (t) at (0,0) {$t$};
+\node[proofpoint] (left) at (-2.7,2.1)
+  {$\dot A(\gamma_t)$\\$=\varepsilon_{t,0}$};
+\node[proofpoint] (right) at (2.7,2.1)
+  {$\dot A(\gamma_t)$\\$=\varepsilon_{t,1}$};
+\draw[proofedge] (t) -- node[pos=.48,left=2mm,font=\small]
+  {$t^\frown0$} (left);
+\draw[proofedge] (t) -- node[pos=.48,right=2mm,font=\small]
+  {$t^\frown1$} (right);
+\node[font=\small,above=2mm of left]
+  {$p_{t,0}=(U_{t,0},\dot r_{t,0})$};
+\node[font=\small,above=2mm of right]
+  {$p_{t,1}=(U_{t,1},\dot r_{t,1})$};
+\node[font=\small] at (0,2.1)
+  {$\varepsilon_{t,0}\ne\varepsilon_{t,1}$};
+\node[font=\small,below=3mm of t]
+  {Follow the unique $i$ with $A(\gamma_t)=\varepsilon_{t,i}$.};
+\end{tikzpicture}
+\caption{One protected split in the capture proof. Arrows indicate the
+two tree continuations at $t$. The upper circles record formulas forced
+by refinements $p_{t,0}$ and $p_{t,1}$ of those continuations. Their
+answers to the same membership question are opposite, although the
+left answer need not be $0$. Knowing $A$ selects exactly one side.
+The construction repeats this separation at every splitting rank,
+while fusion preserves the choices already recorded.}
+\label{fig:capture-decoding}
+\end{figure}
+
+
+\emph{Combining all the choices at this rank.}
+Perform this construction separately for every rank-$\alpha$ split,
+and put
+\[
+ T_{\alpha+1}=\bigcup_{t,i}U_{t,i}.
+\]
+Lemma~\ref{lem:sacks-fronts}(ii) makes this a condition preserving all
+splitting ranks at most $\alpha$. The component trees form a maximal
+antichain below $T_{\alpha+1}$. Define the next tail name by cases:
+when the first generic filter meets $U_{t,i}$, let
+$\dot q_{\alpha+1}$ have the value of $\dot r_{t,i}$. This is the
+mixing lemma for forcing names. It yields a single name satisfying
+\[
+ p_{\alpha+1}=(T_{\alpha+1},\dot q_{\alpha+1})\leq p_\alpha.
+\]
+The tree therefore retains both choices at every protected split,
+with the opposed membership values attached to those choices.
+
+\emph{Taking lower bounds.}
+At a limit stage $\delta\leq\kappa$, put
+$T_\delta=\bigcap_{\alpha<\delta}T_\alpha$.
+For $\delta<\kappa$ this is a condition by closure; for
+$\delta=\kappa$ it is a condition by fusion. Since $T_\delta$ is
+stronger than every previous first coordinate, it forces that the
+previous tail names form a decreasing sequence. The assumed closure
+of $\dot{\mathbb Q}$ supplies a name $\dot q_\delta$ for a lower
+bound of that sequence. This defines $p_\delta$. In particular the
+construction reaches $p_\kappa=(T^*,\dot q^*)$; the last lower bound
+uses closure for a sequence of length exactly $\kappa$.
+
+\emph{Decoding the first branch.}
+Keep the tree $T^*$ and its recorded data
+$t\mapsto(\gamma_t,\varepsilon_{t,0},\varepsilon_{t,1})$ as parameters
+from $M$. Ranks at most $\alpha$ stabilise from stage $\alpha+1$
+onward, so every splitting node of $T^*$ was treated at its final rank.
+In any generic extension containing $p_\kappa$, start at the stem of
+$T^*$ and, at each split $t$, follow the unique successor $i$ with
+\[
+ A(\gamma_t)=\varepsilon_{t,i}.
+\]
+At nonsplitting nodes there is only one continuation, and at limit
+levels take the union of the previous nodes. These instructions recover
+the actual generic branch: each of its choices satisfies the
+membership value forced on that front piece, and later refinements
+preserve this value. The tree, the recorded questions and their labels
+belong to $M\subseteq W$, and $A$ belongs to $W$. The decoding recursion
+can therefore be performed in $W$, giving $b\in W$. The recovered
+filter then belongs to $W$ by separation. Evaluating the ground-model
+names inside $W$ shows that $M[b]\subseteq W$.
+
+Finally, the same construction can be started below every condition
+stronger than $p$. Its resulting conditions form a dense set below $p$,
+belonging to $M$. The actual generic filter therefore contains one of
+them. Applying the decoding argument to that condition proves the
+claim for the given $W$. For a pure Sacks extension, omit the tail
+coordinates and their lower bounds. The same fusion and decoding
+argument gives the stated conclusion.
+\end{proof}
+
+\subsection{Recovering all stages of a finite tower}
+
+Consider a two-step tower $L\subsetneq M_1\subsetneq M_2$ and an
+intermediate transitive ZFC model $W$. If $W=L$, classification is
+already complete. Otherwise capture over $L$, through the closed second
+step, gives $M_1\subseteq W$. If $W=M_1$, we stop. If the inclusion is
+proper, pure Sacks capture over $M_1$ gives $M_2\subseteq W$, hence
+$W=M_2$. The same reasoning advances through any finite tower. At each
+step the increasing forcing cardinals provide the closure required of
+the remaining tail.
+Figure~\ref{fig:tower-recovery} shows this progression.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  proofpoint/.style={circle,draw=black,fill=white,minimum size=11mm,
+    inner sep=2pt,outer sep=1pt,font=\small},
+  proofedge/.style={-{Stealth[length=1.7mm,width=1.1mm]},line width=.4pt},
+  prooftext/.style={font=\small,align=left,anchor=west}]
+\node[proofpoint] (m0) at (0,0) {$L$};
+\node[proofpoint] (m1) at (0,1.9) {$M_1$};
+\node[proofpoint] (m2) at (0,3.8) {$M_2$};
+\draw[proofedge] (m0) -- node[left=2mm,font=\small] {$b_0$} (m1);
+\draw[proofedge] (m1) -- node[left=2mm,font=\small] {$b_1$} (m2);
+\node[prooftext] at (1.05,0) {$L\subseteq W$};
+\node[prooftext] at (1.05,1.9)
+  {If $W\ne L$, then $b_0\in W$\\[2pt]and $M_1\subseteq W$.};
+\node[prooftext] at (1.05,3.8)
+  {If also $W\ne M_1$, then $b_1\in W$\\[2pt]and $M_2=W$.};
+\end{tikzpicture}
+\caption{Classifying an intermediate transitive ZFC model $W$ in a
+two-step tower. The vertical arrows are proper forcing extensions,
+with $b_i$ added at cardinal $\kappa_i$ and $\kappa_0<\kappa_1$.
+If $W$ properly extends the current stage, capture puts the next
+branch, and therefore the next stage, into $W$. At the top,
+$W\subseteq M_2$ forces equality. Thus the only possibilities are
+$L$, $M_1$ and $M_2$.}
+\label{fig:tower-recovery}
+\end{figure}
+
+\begin{theorem}
+\label{thm:finite-increasing-sacks}
+Let $0<e_0<\cdots<e_{n-1}<\omega$, let
+$\kappa_i=\aleph_{e_i}^L$, and form the finite iteration
+\[
+ M_0=L,\qquad M_{i+1}=M_i[b_i],
+\]
+where $b_i$ is $\mathbb S_{\kappa_i}^{M_i}$-generic over $M_i$.
+For every intermediate transitive ZFC model $W$ with
+$L\subseteq W\subseteq M_n$, there is a unique $j\leq n$ such that
+$W=M_j$. Thus the intermediate ZFC models are exactly the displayed
+initial stages.
+\end{theorem}
+
+\begin{proof}
+The preservation lemma applies at every stage. All the stated cardinals
+keep their values and regularity, and every $M_i$ satisfies GCH.
+For $i<n$, factor the forcing from $M_i$ to $M_n$ as its first Sacks
+step followed by the finite iteration of later steps. If the tail is
+nonempty, each later forcing cardinal is at least $\kappa_i^+$.
+Consequently the tail is $<\kappa_i^+$-closed in $M_i[b_i]$.
+To see this for the finite iteration, take a decreasing sequence of
+length less than $\kappa_i^+$. First choose a lower bound in its first
+coordinate. Below that condition the next-coordinate names form a
+decreasing sequence, so choose a name for their lower bound. Repeating
+this through the finitely many coordinates gives a lower bound for the
+iteration. The last stage is handled by the pure case of
+Lemma~\ref{lem:closed-tail-capture}.
+
+Now fix $W$ as in the statement. Choose the largest $i\leq n$ such
+that $M_i\subseteq W$. There is such an index because $M_0=L\subseteq W$.
+If $i=n$, the inclusion $W\subseteq M_n$ gives $W=M_n$.
+If $i<n$ and $W\ne M_i$, the inclusion $M_i\subsetneq W\subseteq M_n$
+allows us to apply capture to the factorization just described. It gives
+$M_{i+1}\subseteq W$, contradicting maximality of $i$. Hence $W=M_i$.
+Each Sacks step adds a new set, so the stages are distinct and the index
+is unique. When $n=0$, both bounding inclusions already give $W=L$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:intrinsic-sacks-history}
+If two finite towers of the preceding kind have the same endpoint,
+their lengths and their ordered lists of prefix universes coincide.
+Their cardinal schedules also coincide, since
+\[
+\kappa_i=\min\{\alpha:
+\mathcal P(\alpha)^{M_i}\ne\mathcal P(\alpha)^{M_{i+1}}\}.
+\]
+No uniqueness assertion about the generic branches is required.
+\end{corollary}
+
+\begin{proof}
+Each tower lists all intermediate ZFC universes in their inclusion
+order. The equality of the schedules follows from the final assertion
+of Lemma~\ref{lem:sacks-preservation}.
+\end{proof}
+
+\section{Transferring finite countermodels}\label{sec:transfer}
+
+To reproduce a finite modal model, each forcing universe must receive
+one of its labels. The label says which modal point the universe
+represents; many distinct universes may represent the same point.
+There are two obligations. Every arrow in the finite model must be
+realised by some proper forcing extension. Conversely, \emph{every}
+proper forcing extension, including those obtained by unrelated
+forcings, must receive an allowed successor label. The second obligation
+is essential for necessity: a single overlooked extension could make
+$\Box A$ false. This is the labelling method of
+\cite[Section~3]{HamkinsLeibmanLowe}, now stated for the strict relation.
+The next theorem isolates the requirements and proves that together they
+preserve formulas at every modal depth.
+
+\begin{theorem}\label{thm:transfer}
+Let \(F=(W,R,w_0)\) be a finite rooted frame. Suppose that parameter-free
+sentences \(\lambda_w\), for \(w\in W\), satisfy the following clauses
+over a universe \(M\) and all its set-forcing extensions, including \(M\).
+\begin{enumerate}[label=\textup{(L\arabic*)}]
+\item Exactly one \(\lambda_w\) holds in each world.
+\item \(M\models\lambda_{w_0}\).
+\item If \(N\models\lambda_w\) and \(N'\) is a proper forcing extension
+of \(N\), then \(N'\models\lambda_v\) for some \(v\) with \(wRv\).
+\item If \(N\models\lambda_w\) and \(wRv\), some proper forcing
+extension of \(N\) satisfies \(\lambda_v\).
+\end{enumerate}
+For every valuation \(V\) on \(F\), define
+\(\sigma(p)=\bigvee_{w\in V(p)}\lambda_w\), interpreting an empty
+disjunction as false. Whenever \(N\models\lambda_w\),
+\[
+ N\models_\sigma A\quad\Longleftrightarrow\quad(F,V),w\models A
+\]
+for every modal formula \(A\).
+\end{theorem}
+\begin{proof}
+The partition gives the atomic case, and the Boolean cases follow
+immediately. Suppose the equivalence holds for \(B\).
+If \(N\models_\sigma\Box^+B\) and \(wRv\), clause~(L4) supplies a
+proper extension labelled \(v\); the induction hypothesis gives
+\((F,V),v\models B\). Conversely, if every \(R\)-successor of \(w\)
+satisfies \(B\), clause~(L3) labels every proper extension of \(N\)
+by such a successor. The induction hypothesis makes \(B\) true in every
+one of them. This proves the box step.
+\end{proof}
+
+For an irreflexive point \(w\), (L3) forces \(\lambda_w\) to become
+false in every proper extension of a world carrying it. A dial alone cannot
+do this, since it can always be reset to its current value. The next section uses intrinsic histories to handle these points.
+
+\section{Labels determined by the universe}\label{sec:labels}
+
+We now turn the recovered stages into modal labels. An endpoint label
+alone contains too little information: the same point may be reached
+by different paths, and those paths may require different forcing
+constructions. We therefore let a legal finite path prescribe a tower,
+then recover that path from the resulting universe. Distinct towers may
+end at the same modal point. What must be unique is the history of each
+particular active universe, so that it cannot receive conflicting labels.
+The forcing cardinals will record both the position in the history and
+the next point visited.
+
+Fix a finite rooted serial transitive convergent frame $F=(W,R,w_0)$.
+Choose an integer $m>|W|$ and an injection
+$e:W\longrightarrow\{0,\ldots,m-2\}$. A legal history is a finite
+sequence $h=(w_0,\ldots,w_n)$ with $w_iRw_{i+1}$ for $i<n$.
+At transition $i$ assign the cardinal
+\begin{equation}\label{eq:schedule}
+\kappa_i(h)=\aleph_{mi+e(w_{i+1})+1}^{L}.
+\end{equation}
+The index has two jobs. Its block $mi$ records the step number, and its
+offset $e(w_{i+1})+1$ records the target point. Since the offsets lie between
+$1$ and $m-1$, passing to the next block makes the indices strictly increase,
+regardless of the target point. All these indices are computed in $L$,
+including when a later ambient universe has collapsed cardinals.
+
+\begin{definition}
+A universe $X$ is \emph{active for $h$} if it has a presentation
+\[
+M_0=L,\qquad M_{i+1}=M_i[b_i]\quad(i<n),\qquad M_n=X,
+\]
+where $b_i$ is a generic branch for
+$\mathbb S_{\kappa_i(h)}^{M_i}$ over $M_i$.
+Let $\Act_w$ assert that the current universe is active for a legal
+history ending at $w$.
+\end{definition}
+
+These are parameter-free first-order sentences. We describe their
+set-coded witnesses explicitly, because the argument needs to recognize
+an active history in arbitrary later forcing extensions.
+
+For a poset $P\in L$ and an $L$-generic filter $C\subseteq P$, define
+\[
+ \mathcal U(P,C)=\{\tau^C:\tau\in L\text{ is a }P\text{-name}\}.
+\]
+This is the actual forcing extension of $L$. Membership has a uniform
+first-order definition from $P$ and $C$. A name can be certified by a
+constructible set containing it and closed under subnames. Its value is
+certified by a set-coded evaluation graph on a suitable transitive set
+containing the name, satisfying the usual name-evaluation recursion.
+Both certificates are sets, so the definition uses ordinary
+first-order quantification. This also proves that the defined class is
+exactly the class of values of constructible names.
+
+A finite iteration over $L$ can be compressed to a single poset in $L$
+by the usual construction with names. We therefore code each positive
+prefix $M_i$ by a poset $P_i\in L$, its order and top condition, and an
+$L$-generic filter $C_i$, so that $M_i=\mathcal U(P_i,C_i)$.
+The zeroth prefix is $L$. These witnesses form finite sequences of sets.
+A sentence $\Act_w$ quantifies over their length $n$, a finite sequence
+of frame points ending at $w$, the prefix codes, and the local generic
+filters. It checks legality in the fixed finite frame and computes
+\eqref{eq:schedule} in $L$.
+
+For each $i<n$, the sentence checks that the local forcing is
+$\mathbb S_{\kappa_i(h)}^{M_i}$ and that the local filter meets every
+dense subset of this forcing belonging to the defined class $M_i$.
+It then requires that the values of the corresponding names from $M_i$
+are exactly the next defined prefix. The forcing definition and the
+quantifiers over ground-model names and dense sets are relativized to
+the prefix class. Name evaluation and comparison with the next prefix
+take place in the ambient universe, which contains the new values.
+Finally it
+requires that every set in the current universe belongs to the last
+prefix. No truth predicate for arbitrary formulas is involved: only
+the fixed formulas defining the forcings, filters and name evaluations
+are used.
+
+Actual finite towers supply these set-coded witnesses by finite
+iteration and name evaluation. Conversely, witnesses satisfying the
+sentence yield the indicated generic extensions, and hence an actual
+tower with the prescribed endpoint. Thus the sentence has both of the
+required implications. For fixed codes, the prefix classes and their
+genericity conditions are absolute between same-ordinal transitive
+outer worlds containing those codes. The final assertion that the
+prefix exhausts the current universe need not remain true after
+further forcing. The finite frame is encoded by fixed natural numbers
+in the sentence, not by free parameters.
+
+\begin{lemma}\label{lem:unique-history}
+An active universe has exactly one legal history. Its branches need not
+be uniquely determined.
+\end{lemma}
+\begin{proof}
+Suppose $X$ has two active presentations. By
+Theorem~\ref{thm:finite-increasing-sacks}, each lists exactly all the
+intermediate ZFC universes between $L$ and $X$, in increasing order.
+The two lists therefore have the same length and the same stages.
+For each adjacent pair, Corollary~\ref{cor:intrinsic-sacks-history}
+identifies its forcing cardinal as the least ordinal acquiring a new
+subset. Its index in the fixed $L$-cardinal sequence is
+$mi+e(w_{i+1})+1$, so subtraction recovers the tag $e(w_{i+1})$.
+Injectivity of $e$ recovers each point. The length-zero case is $X=L$;
+it cannot have a positive-length presentation, since every factor adds a set.
+\end{proof}
+
+A ground of $X$ is a same-ordinal transitive ZFC universe $Y$ such that
+$X$ is a set-forcing extension of $Y$. Every such ground contains $L$.
+The finite chain theorem thus identifies every ground of an active universe
+with one of its stages. Each stage is itself active for the corresponding
+initial history; its branch witnesses belong to it, and genericity over
+the earlier stages is unchanged.
+
+\begin{lemma}\label{lem:no-reentry}
+If $Y\subsetneq X$ is a proper forcing extension and $X$ is active,
+then $Y$ is active and its unique history is a proper initial segment of
+the history of $X$. Consequently, a universe that is not active cannot
+become active by further forcing.
+\end{lemma}
+\begin{proof}
+The preceding ground classification gives $Y=M_i$ for some $i<n$ in
+the active presentation of $X$. Its initial presentation is legal, and
+Lemma~\ref{lem:unique-history} identifies it with the unique history of
+$Y$. The final assertion is the contrapositive.
+\end{proof}
+
+This is the permanence property needed for arbitrary future forcing.
+We do not require every extension to remain a controlled tower. We
+require that, once an extension fails to be one, no further extension
+can acquire a competing controlled history. Otherwise a universe given
+a terminal label could later return to an earlier modal stage. The
+ground classification rules this out: every ground of an active universe
+already appears as a prefix of its unique history.
+
+If $X$ is a proper forcing extension of an active $Y$ and is also active,
+the lemma and transitivity of $R$ show
+that the endpoint of $Y$ accesses the endpoint of $X$. In the other
+direction, every allowed transition can be realised from an active universe:
+if its history has $n$ steps and ends at $u$, and $uRv$, force over it
+with $\mathbb S_{\aleph_{mn+e(v)+1}^{L}}$ as computed there.
+Preservation in Lemma~\ref{lem:sacks-preservation} makes this the next
+legal increasing-cardinal step. It adds a set, and appending its branch
+produces a history ending at $v$. This remains available when $u=v$
+and $uRu$.
+
+To cover all remaining universes, we use the terminal part of the finite
+frame. Two distinct points are in the same cluster if they access one
+another; a singleton is its own cluster, and may be irreflexive.
+
+\begin{lemma}\label{lem:top}
+The frame $F$ has a unique maximal cluster $T$. It is reflexive, every
+point accesses every point of $T$, and no point of $T$ accesses a point
+outside $T$.
+\end{lemma}
+\begin{proof}
+The cluster quotient, with equality included, is a finite partial order.
+It is directed. For two nonroot points this follows from convergence at
+the root. If one point is the root, take a successor of the other and
+use transitivity. Hence the quotient has a unique maximum.
+Seriality prevents that maximum from being an irreflexive terminal
+singleton, so its cluster is reflexive. Transitivity gives access from
+every point below it, and maximality excludes access out of it.
+\end{proof}
+
+Choose a strict dial $\{\chi_t:t\in T\}$ as in
+Lemma~\ref{lem:dial}. Define
+\[
+\Top=\neg\bigvee_{w\in W}\Act_w,
+\qquad
+\lambda_w=
+\begin{cases}
+\Act_w,&w\notin T,\\
+\Act_w\vee(\Top\wedge\chi_w),&w\in T.
+\end{cases}
+\]
+The two mechanisms now have separate roles. A recovered history supplies
+the active label, including the labels that must disappear after a
+proper extension. Outside the active universes, the old dial method
+supplies reversible choices within the terminal cluster. Every modal
+point can reach this cluster, so an arbitrary extension that leaves
+the active region receives a permitted label. No re-entry keeps all
+its later extensions there. Since the cluster is reflexive and its
+accessibility relation is total, repeating or changing the dial value
+realises exactly the kinds of moves still required.
+
+\begin{theorem}\label{thm:labels}
+Every finite rooted serial transitive convergent frame has parameter-free
+labels over $L$ satisfying \textup{(L1)--(L4)} of
+Theorem~\ref{thm:transfer}.
+\end{theorem}
+\begin{proof}
+Unique histories and the dial partition give exactly one label at each
+world, proving (L1). The zero-step history labels $L$ by $w_0$, proving
+(L2).
+
+For (L3), consider a proper forcing extension $N\subsetneq N'$.
+If both are active, Lemma~\ref{lem:no-reentry} makes their histories
+comparable by proper extension. Their endpoints are related by $R$.
+If $N$ is active and $N'$ is inactive, the new label lies in $T$, which
+is accessible from every point. If $N$ is inactive, the no-re-entry
+lemma makes $N'$ inactive as well, and both labels lie in the total
+reflexive cluster $T$.
+
+For (L4), suppose $N$ is labelled $w$ and $wRv$. If $N$ is active,
+append the increasing-cardinal step described above with tag $e(v)$.
+The resulting proper extension is active with endpoint $v$.
+If $N$ is inactive, then $w\in T$, so also $v\in T$.
+Reset the strict dial to $\chi_v$ by a proper extension. It remains
+inactive by Lemma~\ref{lem:no-reentry} and therefore carries label $v$.
+\end{proof}
+
+\subsection{The three-point example revisited}
+
+The frame from Example~\ref{ex:three-point} shows concretely how the
+construction supplies the extra transient stage. Its arrows are
+$rRu$, $rRt$, $uRt$ and $tRt$. Choose $m=4$ and tags
+$e(r)=0$, $e(u)=1$, $e(t)=2$. Formula~\eqref{eq:schedule} gives:
+\[
+\begin{array}{c|c|c}
+\text{history}&\text{successive forcing cardinals}&\text{endpoint label}\\
+\hline
+(r)&\text{none}&r\\
+(r,u)&\aleph_2^L&u\\
+(r,t)&\aleph_3^L&t\\
+(r,u,t)&\aleph_2^L,\ \aleph_7^L&t
+\end{array}
+\]
+For example, let $N=L[b]$ be a one-step
+$\mathbb S_{\aleph_2^L}$-extension of $L$. Then $N$ has label $u$.
+Every proper forcing extension $X$ of $N$ has label $t$. If $X$ is
+active, its history properly extends $(r,u)$, so it reaches $t$ and
+can subsequently remain there. If $X$ is inactive, it is assigned to
+the singleton top cluster $\{t\}$. These two cases exhaust all forcing
+extensions of $N$, including extensions by forcings unrelated to our
+construction.
+
+Now substitute $\lambda_t$ for $p$. At $N$, $p$ is false and $\Box^+p$
+is true. Thus $\Box^+p\to p$ is false at $N$, and since $N$ is a
+proper extension of $L$, the formula
+$\Box^+(\Box^+p\to p)$ is false at $L$. This realises the three-point
+counterexample that a root flag with jointly repeatable controls could
+not realise.
+
+The two histories ending at $t$ in the table describe different active
+universes: one has one proper predecessor stage and the other has two.
+Several universes may carry the same modal label. What the proof needs,
+and what the intrinsic-history lemma establishes, is that each active
+universe has just one history. A loop at $t$ is represented by another
+proper extension whose longer history still ends at $t$.
+
+We can now complete the argument announced in the introduction.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The lower and general upper bounds were proved in
+Theorems~\ref{thm:lower} and~\ref{thm:bounds}.
+If $A\notin\KD$, Proposition~\ref{prop:fmp} supplies a finite rooted
+serial transitive convergent countermodel. Theorem~\ref{thm:labels}
+labels its frame over $L$, and Theorem~\ref{thm:transfer} transfers
+its falsifying valuation to parameter-free set-theoretic substitutions.
+Thus $A\notin\ML^+(L)$ and $\ML^+(L)=\KD$.
+Lemma~\ref{lem:translation} yields the equality for independence.
+The global intersections contain the lower bounds valid at every universe
+and are contained in the validities at $L$, giving the remaining equalities.
+\end{proof}
+
+\section{Consequences and further questions}
+
+Strict set forcing has exactly the modal strength of seriality,
+transitivity and convergence at $L$. Finite transient stages do not produce
+additional validities: they can be represented by universes whose finite
+construction histories are recoverable from their intermediate models.
+The cardinal tags supply the extra information needed to distinguish
+branches of a modal countermodel. This is why reconstruction of the stages,
+together with the least ordinal at which each stage changes a power set,
+suffices without uniqueness of a generic code.
+
+The independence language retains part of this structure. By
+Theorems~\ref{thm:fragment} and~\ref{thm:main},
+\[
+\KI\subsetneq\IL^+(L)=(\KD)^I.
+\]
+Seriality alone contributes no additional independence formulas, whereas
+the explicit formula $\theta$ detects convergence. The formula $\rho$
+in Proposition~\ref{prop:reflexivity} also shows that removing reflexivity
+changes the independence fragment. Thus the effect of requiring a genuinely
+larger universe remains visible even when necessity is not primitive.
+
+The exact local logic of an arbitrary ground universe is a separate
+question. The bounds proved here leave room between $\KD$ and $\Sfive$,
+and the completeness construction uses the parameter-free definability
+and minimality of $L$ in an essential way. A natural next problem is to
+identify other grounds admitting recognisable finite towers with the same
+initial-stage property. Another is to determine the independence logics
+for restricted forcing classes, where the dials, closed tails or terminal
+cluster transitions used here may no longer be available.
+
+\section{Formal verification and research provenance}\label{sec:verification}
+
+The formal development proves the main modal and independence results
+from actual forcing constructions. It includes generalized Sacks
+preservation and capture, classification of intermediate models in finite
+towers, uniqueness and extension of histories, the first-order history
+sentences, and the finite-frame labelling argument. These constructions
+are supplied in the final theorem rather than assumed as an abstract
+history or labelling principle. The model scope is the one specified in
+Section~\ref{sec:semantics}: actual generic extensions of countable
+transitive models, followed by first-order transfer of the final modal
+statements to arbitrary externally well-founded set-sized models.
+
+The code was developed by translating the definitions into Lean,
+formalizing the component lemmas, and joining them into the final theorem
+chain. Candidate proofs were compiled and revised in response to Lean's
+diagnostics. The accepted source was then frozen, its logical declarations
+were audited for axiom dependencies, and the complete dependency closure
+was exported and replayed by Lean's default kernel. The checked artifact
+is a combined compilation unit with an audited imported baseline. The
+repository records the original module bodies, source hashes and the
+precise transformation used to assemble that unit.
+
+The dependency closure of the main theorem contains 230 project modules
+and 33,149 physical source lines. The full released development contains
+238 modules and 33,925 lines, including the additional cyclic-dial and
+iteration results. These figures include definitions, supporting lemmas,
+imports, comments and blank lines. They exclude the upstream libraries
+and are not counts of proof-only lines. Retained diagnostic and audit
+drivers are listed separately and are not counted in either figure.
+The final audit covers 4,895
+logical declarations, including generated declarations, and the
+independent replay checks 18,680 declarations in the full exported
+dependency closure. The only axioms in that closure are Lean's standard
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+No \texttt{sorryAx} or additional axiom occurs there. These figures
+identify the extent of the checked artifact; the correspondence of its
+formal statements with the mathematical argument is documented separately
+in the repository.
+
+The problem formulation, central ideas, definitions introduced in this
+paper, and proof strategy are due to Giorgio Venturi. ChatGPT/Codex
+contributed substantially to the detailed proving and performed much of
+the Lean implementation, debugging and verification work. The development
+also uses mathlib, the existing \texttt{zfc-forcing-lean} foundation, and
+an existing canonical-model formalization of modal logic. Those libraries
+and their results remain the contributions of their respective authors.
+The public repository gives their exact versions and records the
+formalization's verification evidence. Kernel acceptance certifies the
+formal proof terms under the stated hypotheses; it does not by itself
+establish novelty or replace the mathematical interpretation of the
+formal statements.
+
+\appendix
+\section{Finite frames for \texorpdfstring{\(\KD\)}{KD4.2}}\label{sec:finite}
+
+We include the finite-model argument to make the completeness argument
+independent of an unspecified appeal to modal completeness. Standard
+canonical-model terminology is used as in \cite{BRV}.
+
+\begin{proposition}\label{prop:fmp}
+If \(A\notin\KD\), then \(A\) fails at the root of a finite serial
+transitive convergent frame.
+\end{proposition}
+\begin{proof}
+First expand diamonds in $A$ using $\Diamond B=\neg\Box\neg B$.
+Take the canonical model of \(\KD\), whose worlds are maximally
+consistent sets and whose relation is
+\[
+ xRy\quad\Longleftrightarrow\quad
+ \{B:\Box B\in x\}\subseteq y.
+\]
+The canonical truth lemma follows by induction using the usual existence
+lemma for diamond formulas. The axiom \(D\) makes this frame serial,
+and \(4\) makes it transitive. To check convergence, suppose \(xRy,xRz\).
+The union
+\[
+ \Gamma=\{B:\Box B\in y\}\cup\{C:\Box C\in z\}
+\]
+is consistent. If not, finite conjunctions \(B,C\) would satisfy
+\(\Box B\in y\), \(\Box C\in z\), and
+\(\vdash B\to\neg C\). Since \(xRy\), one has
+\(\Diamond\Box B\in x\); otherwise \(\Box\neg\Box B\in x\)
+would contradict \(\Box B\in y\). By \(.2\),
+\(\Box\Diamond B\in x\), whence \(\Diamond B\in z\).
+This contradicts \(\Box C\in z\) and \(\vdash C\to\neg B\).
+Extending \(\Gamma\) to a maximally consistent set gives a common
+successor of \(y,z\).
+
+Choose a world falsifying \(A\), and restrict to its generated submodel.
+This remains serial, transitive and convergent. It is also globally
+directed: any two worlds have a common successor. For two successors of
+the root use convergence; for the root and another world use seriality
+at the latter and transitivity.
+
+Let \(\Sigma\) be the finite set of subformulas of \(A\), and identify
+worlds that agree on \(\Sigma\). On the finitely many equivalence classes
+define \([x]S[y]\) when some representatives satisfy \(x'Ry'\), and
+let \(R_f\) be the transitive closure of \(S\). Seriality is preserved.
+For any two classes choose representatives and a common \(R\)-successor;
+its class is an \(S\)-successor of both. Hence the quotient is globally
+directed and, in particular, convergent. It is rooted at the old root class.
+
+Truth of every formula in \(\Sigma\) is preserved. The Boolean induction
+is immediate. If \(\Box B\in\Sigma\) is true at \(x\), every
+\(S\)-step out of \([x]\) reaches a class satisfying both \(B\) and
+\(\Box B\): the latter follows from transitivity of the original frame.
+Agreement on \(\Sigma\) propagates \(\Box B\) along any finite
+\(S\)-path, proving the forward box clause for \(R_f\).
+If \(\Box B\) is false at \(x\), an original successor falsifying
+\(B\) gives an \(S\)-successor and hence an \(R_f\)-successor
+falsifying it. Thus the finite model still falsifies \(A\).
+\end{proof}
+
+\begin{thebibliography}{99}
+\bibitem{BRV}
+P.~Blackburn, M.~de Rijke, and Y.~Venema,
+\emph{Modal Logic}, Cambridge Tracts in Theoretical Computer Science~53,
+Cambridge University Press, 2001.
+
+\bibitem{FriedmanGitman}
+S.-D.~Friedman and V.~Gitman,
+\emph{Jensen forcing at an inaccessible and a model of Kelley--Morse
+satisfying CC but not \(\mathrm{DC}_\omega\)}, manuscript, 2023.
+\url{https://victoriagitman.github.io/files/inaccessibleJensen.pdf}.
+
+\bibitem{HamkinsLowe}
+J.~D.~Hamkins and B.~L\"owe, \emph{The modal logic of forcing},
+Transactions of the American Mathematical Society \textbf{360} (2008),
+no.~4, 1793--1817.
+
+\bibitem{HamkinsLeibmanLowe}
+J.~D.~Hamkins, G.~Leibman, and B.~L\"owe,
+\emph{Structural connections between a forcing class and its modal logic},
+Israel Journal of Mathematics \textbf{207} (2015), no.~2, 617--651.
+
+\bibitem{HamkinsLinnebo}
+J.~D.~Hamkins and \O.~Linnebo,
+\emph{The modal logic of set-theoretic potentialism and the potentialist
+maximality principles}, The Review of Symbolic Logic \textbf{15} (2022),
+no.~1, 1--35.
+
+\bibitem{Jech}
+T.~Jech, \emph{Set Theory}, third millennium edition, revised and expanded,
+Springer Monographs in Mathematics, Springer, 2003.
+
+\bibitem{Kanamori}
+A.~Kanamori, \emph{Perfect-set forcing for uncountable cardinals},
+Annals of Mathematical Logic \textbf{19} (1980), 97--114.
+
+\bibitem{Kuhn}
+S.~T.~Kuhn, \emph{Minimal non-contingency logic},
+Notre Dame Journal of Formal Logic \textbf{36} (1995), no.~2, 230--234.
+\bibitem{Navon}
+A.~Navon, \emph{Well-ordered model universes}, preprint, 2018.
+\url{https://arxiv.org/abs/1812.06192}.
+\end{thebibliography}
+\end{document}
